@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proyecto Ovino Sinaloa · Ranching4Profit MX</title>
+<style>
+:root{
+  --tinta:#1A2B20; --pasto:#2E5339; --salvia:#8FAE8F; --salvia-cl:#DCE7DA;
+  --hueso:#F4F1E8; --papel:#FFFFFF; --oro:#C9A227; --oro-cl:#F3E6BC;
+  --barro:#B4552D; --grafito:#37423A; --gris:#8A9088; --linea:#E3E0D4;
+  --sombra:0 1px 2px rgba(26,43,32,.06),0 6px 18px rgba(26,43,32,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px}
+body{font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--hueso);color:var(--grafito);line-height:1.45}
+.display{font-family:Rockwell,"Roboto Slab","Zilla Slab",Georgia,serif}
+.num{font-family:"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",monospace;font-variant-numeric:tabular-nums}
+
+header{background:var(--tinta);color:var(--hueso);padding:20px 28px 16px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+header .eyebrow{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--salvia);margin-bottom:6px}
+header h1{font-size:1.5rem;font-weight:700}
+header h1 em{font-style:normal;color:var(--oro)}
+header .meta{text-align:right;font-size:.78rem;color:var(--salvia);line-height:1.6}
+header .meta b{color:var(--hueso);font-weight:600}
+
+#rail{background:linear-gradient(180deg,var(--tinta) 0%,#20342A 100%);padding:8px 28px 26px}
+#rail .rail-head{display:flex;justify-content:space-between;align-items:baseline;color:var(--salvia);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+#rail .rail-head .cushion{color:var(--oro);font-size:.9rem;letter-spacing:0;text-transform:none}
+.rail-track{position:relative;height:64px}
+.rail-bar{position:absolute;left:0;right:0;top:26px;height:12px;border-radius:6px;background:#152219;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+#railZone{position:absolute;top:26px;height:12px;border-radius:6px}
+#railPE{position:absolute;top:6px;transform:translateX(-50%);text-align:center;color:#E88B5E;font-size:.68rem;white-space:nowrap}
+#railPE::after{content:"";display:block;margin:2px auto 0;width:2px;height:36px;background:#E88B5E}
+#railPrice{position:absolute;top:14px;transform:translateX(-50%);text-align:center;color:var(--oro);font-weight:700;font-size:.95rem;white-space:nowrap}
+#railPrice::after{content:"";display:block;margin:2px auto 0;width:0;height:0;border:8px solid transparent;border-top-color:var(--oro)}
+.rail-ticks{position:absolute;left:0;right:0;top:44px;height:20px;color:#5E6F62;font-size:.65rem}
+.rail-ticks span{position:absolute;transform:translateX(-50%)}
+#railInput{width:100%;margin-top:6px;-webkit-appearance:none;appearance:none;height:26px;background:transparent;cursor:pointer}
+#railInput::-webkit-slider-runnable-track{height:4px;background:#3A4C3F;border-radius:2px}
+#railInput::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--oro);border:3px solid var(--tinta);box-shadow:0 0 0 2px var(--oro)}
+#railInput::-moz-range-track{height:4px;background:#3A4C3F;border-radius:2px}
+#railInput::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--oro);border:3px solid var(--tinta)}
+
+/* pestañas */
+#tabs{background:#20342A;padding:0 28px;display:flex;gap:4px;flex-wrap:wrap}
+#tabs button{border:none;background:transparent;color:var(--salvia);padding:11px 16px 10px;font-size:.8rem;font-weight:600;cursor:pointer;border-radius:9px 9px 0 0;letter-spacing:.02em}
+#tabs button:hover{color:var(--hueso)}
+#tabs button.on{background:var(--hueso);color:var(--tinta)}
+
+#app{display:grid;grid-template-columns:295px 1fr;gap:20px;padding:20px 28px 36px;max-width:1480px;margin:0 auto}
+@media(max-width:980px){#app{grid-template-columns:1fr}}
+
+#controls{background:var(--papel);border-radius:12px;box-shadow:var(--sombra);padding:18px;align-self:start;position:sticky;top:14px}
+@media(max-width:980px){#controls{position:static}}
+#controls h2{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gris);margin-bottom:4px}
+.cgroup{border-top:1px solid var(--linea);margin-top:14px;padding-top:12px}
+.cgroup:first-of-type{border-top:none;margin-top:8px}
+.cgroup h3{font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pasto);margin-bottom:10px}
+.ctrl{margin-bottom:12px}
+.ctrl .lab{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px}
+.ctrl .lab output{font-weight:700;color:var(--tinta)}
+.ctrl input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:18px;background:transparent;cursor:pointer}
+.ctrl input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--salvia-cl);border-radius:2px}
+.ctrl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;background:var(--pasto);border:2.5px solid var(--papel);box-shadow:0 0 0 1.5px var(--pasto)}
+.ctrl input[type=range]::-moz-range-track{height:4px;background:var(--salvia-cl);border-radius:2px}
+.ctrl input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--pasto);border:2.5px solid var(--papel)}
+#reset{width:100%;margin-top:14px;padding:9px;border:1.5px solid var(--pasto);border-radius:8px;background:transparent;color:var(--pasto);font-weight:600;font-size:.8rem;cursor:pointer}
+#reset:hover{background:var(--pasto);color:#fff}
+
+#main{display:flex;flex-direction:column;gap:20px;min-width:0}
+.tabpane{display:none;flex-direction:column;gap:20px}
+.tabpane.on{display:flex}
+#alert{display:none;background:#FBEDE5;border:1.5px solid var(--barro);color:#7C3A1D;border-radius:10px;padding:12px 16px;font-size:.85rem}
+#alert.on{display:block}
+#kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{background:var(--papel);border-radius:12px;box-shadow:var(--sombra);padding:14px 16px 12px;border-top:3px solid var(--pasto)}
+.kpi.gold{border-top-color:var(--oro)}
+.kpi .k-lab{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gris)}
+.kpi .k-val{font-size:1.5rem;font-weight:700;color:var(--tinta);margin-top:4px}
+.kpi .k-sub{font-size:.72rem;color:var(--gris);margin-top:2px}
+.kpi .neg{color:var(--barro)}
+
+.panel{background:var(--papel);border-radius:12px;box-shadow:var(--sombra);padding:18px 20px}
+.panel h2{font-family:Rockwell,"Roboto Slab",Georgia,serif;font-size:1rem;color:var(--tinta);margin-bottom:2px}
+.panel .sub{font-size:.74rem;color:var(--gris);margin-bottom:12px}
+.panel h3.mini{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--pasto);margin:16px 0 8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:1100px){.row2{grid-template-columns:1fr}}
+svg text{font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.legend{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.76rem;margin-top:10px}
+.legend .it{display:flex;align-items:center;gap:6px}
+.legend .sw{width:11px;height:11px;border-radius:3px}
+.hbar{margin-bottom:12px}
+.hbar .hl{display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:4px}
+.hbar .track{height:20px;background:var(--hueso);border-radius:5px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:5px;transition:width .25s ease}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{padding:7px 9px;text-align:right;border-bottom:1px solid var(--linea)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);border-bottom:2px solid var(--pasto)}
+tr.total td{font-weight:700;color:var(--tinta);border-top:2px solid var(--pasto)}
+tr.sub td{color:var(--gris);font-size:.76rem}
+.note{font-size:.74rem;color:var(--gris);font-style:italic;margin-top:8px;line-height:1.6}
+.chip{display:inline-block;background:var(--oro-cl);color:#7A6110;font-size:.62rem;font-weight:700;letter-spacing:.06em;padding:1.5px 7px;border-radius:20px;vertical-align:1px}
+.scroll{overflow-x:auto}
+#heat td{text-align:center;font-size:.76rem;padding:8px 4px;border:2px solid var(--papel);border-radius:4px}
+#heat th{text-align:center}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;font-size:.8rem;line-height:1.55}
+@media(max-width:900px){.guide{grid-template-columns:1fr}}
+.guide div{padding-left:18px;position:relative}
+.guide div::before{content:"◆";position:absolute;left:0;color:var(--oro);font-size:.7rem;top:3px}
+footer{max-width:1480px;margin:0 auto;padding:0 28px 30px;font-size:.72rem;color:var(--gris);line-height:1.7}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow display">Ranching4Profit MX · R4Numbers</div>
+    <h1 class="display">Proyecto Ovino <em>Dorper × Katahdin</em> — Plan Integral</h1>
+  </div>
+  <div class="meta">Sinaloa, México<br>Capital: <b>$800,000</b> · Semi-estabulado · jul-2026</div>
+</header>
+
+<div id="rail">
+  <div class="rail-head">
+    <span>Precio del cordero en pie — arrastre para simular el mercado</span>
+    <span class="cushion num" id="cushion"></span>
+  </div>
+  <div class="rail-track">
+    <div class="rail-bar"></div>
+    <div id="railZone"></div>
+    <div id="railPE" class="num"></div>
+    <div id="railPrice" class="num"></div>
+    <div class="rail-ticks" id="railTicks"></div>
+  </div>
+  <input type="range" id="railInput" min="70" max="110" step="0.5" value="90">
+</div>
+
+<nav id="tabs">
+  <button data-t="t-dash" class="on">Tablero</button>
+  <button data-t="t-sup">Inversión y supuestos</button>
+  <button data-t="t-diet">Dietas</button>
+  <button data-t="t-san">Sanidad</button>
+  <button data-t="t-flujo">Flujo mensual</button>
+  <button data-t="t-edos">Estados financieros</button>
+</nav>
+
+<div id="app">
+  <aside id="controls">
+    <h2>Palancas del modelo</h2>
+    <div class="cgroup"><h3>Hato</h3>
+      <div class="ctrl"><div class="lab"><span>Vientres</span><output id="o_v" class="num"></output></div>
+        <input type="range" id="i_v" min="60" max="150" step="5" value="100"></div>
+      <div class="ctrl"><div class="lab"><span>Prolificidad (crías/parto)</span><output id="o_prol" class="num"></output></div>
+        <input type="range" id="i_prol" min="1.10" max="1.60" step="0.05" value="1.35"></div>
+      <div class="ctrl"><div class="lab"><span>Partos por vientre/año</span><output id="o_partos" class="num"></output></div>
+        <input type="range" id="i_partos" min="1.00" max="1.50" step="0.01" value="1.33"></div>
+      <div class="ctrl"><div class="lab"><span>Peso de venta (kg)</span><output id="o_peso" class="num"></output></div>
+        <input type="range" id="i_peso" min="38" max="50" step="1" value="45"></div>
+    </div>
+    <div class="cgroup"><h3>Insumos</h3>
+      <div class="ctrl"><div class="lab"><span>Maíz quebrado ($/kg)</span><output id="o_maiz" class="num"></output></div>
+        <input type="range" id="i_maiz" min="2.00" max="3.50" step="0.05" value="2.50"></div>
+      <div class="ctrl"><div class="lab"><span>Pasta de soya ($/kg)</span><output id="o_soya" class="num"></output></div>
+        <input type="range" id="i_soya" min="10" max="18" step="0.5" value="14"></div>
+      <div class="ctrl"><div class="lab"><span>Pastoreo agostadero ($/día)</span><output id="o_pasto" class="num"></output></div>
+        <input type="range" id="i_pasto" min="0" max="6" step="0.5" value="3"></div>
+      <div class="ctrl"><div class="lab"><span>Merma de alimento (%)</span><output id="o_merma" class="num"></output></div>
+        <input type="range" id="i_merma" min="0" max="20" step="1" value="10"></div>
+    </div>
+    <div class="cgroup"><h3>Estructura</h3>
+      <div class="ctrl"><div class="lab"><span>Mano de obra ($/mes)</span><output id="o_mo" class="num"></output></div>
+        <input type="range" id="i_mo" min="6000" max="18000" step="500" value="9000"></div>
+      <div class="ctrl"><div class="lab"><span>Días de agostadero/año</span><output id="o_ag" class="num"></output></div>
+        <input type="range" id="i_ag" min="150" max="250" step="5" value="200"></div>
+    </div>
+    <button id="reset">Restablecer al caso base</button>
+  </aside>
+
+  <main id="main">
+    <div id="alert"></div>
+
+    <!-- ============ TAB TABLERO ============ -->
+    <div class="tabpane on" id="t-dash">
+      <section id="kpis">
+        <div class="kpi gold"><div class="k-lab">Utilidad anual estable</div><div class="k-val num" id="k_util"></div><div class="k-sub" id="k_util_s"></div></div>
+        <div class="kpi"><div class="k-lab">Punto de equilibrio</div><div class="k-val num" id="k_pe"></div><div class="k-sub" id="k_pe_s"></div></div>
+        <div class="kpi"><div class="k-lab">Corderos vendidos/año</div><div class="k-val num" id="k_cord"></div><div class="k-sub" id="k_cord_s"></div></div>
+        <div class="kpi"><div class="k-lab">Retorno sobre capital</div><div class="k-val num" id="k_roi"></div><div class="k-sub">Utilidad estable / $800k</div></div>
+        <div class="kpi"><div class="k-lab">Saldo mínimo de caja</div><div class="k-val num" id="k_caja"></div><div class="k-sub" id="k_caja_s"></div></div>
+        <div class="kpi"><div class="k-lab">Utilidad por vientre</div><div class="k-val num" id="k_uv"></div><div class="k-sub" id="k_uv_s"></div></div>
+      </section>
+
+      <section class="panel">
+        <h2>Caja acumulada — 24 meses (ago-26 → jul-28)</h2>
+        <div class="sub">Incluye compra del pie de cría y CAPEX en el mes 1. La zona bajo cero indica necesidad de financiamiento puente.</div>
+        <svg id="cashChart" viewBox="0 0 960 260" width="100%" preserveAspectRatio="xMidYMid meet"></svg>
+      </section>
+
+      <div class="row2">
+        <section class="panel">
+          <h2>¿A dónde se va el dinero?</h2>
+          <div class="sub">Estructura de costos del año estable</div>
+          <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+            <svg id="donut" viewBox="0 0 180 180" width="180" height="180"></svg>
+            <div class="legend" id="donutLegend" style="flex-direction:column;align-items:flex-start;gap:8px"></div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Utilidad por escenario de mercado</h2>
+          <div class="sub">Con el resto de palancas como están ahora</div>
+          <div id="scenBars"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Sensibilidad: precio × prolificidad</h2>
+        <div class="sub">Utilidad anual (miles $). La celda marcada es su combinación actual.</div>
+        <div class="scroll"><table id="heat"></table></div>
+      </section>
+
+      <section class="panel">
+        <h2>El proyecto en 6 ideas — guion para la presentación</h2>
+        <div class="guide">
+          <div><b>El sistema:</b> vientres F1 Katahdin × Dorper. Gestantes van al agostadero en la época de bajo requerimiento (barato) y regresan al corral para parto y lactancia (atendidas). Los corderos se finalizan 100% estabulados a 45 kg.</div>
+          <div><b>El ciclo:</b> empadre de 40 días empatado con la ventana de destete → los grupos "dan la vuelta" en 9 meses = 1.33 partos por vientre al año. Nada de promesas de 8 meses.</div>
+          <div><b>La venta:</b> comprador establecido en Hidalgo, ~$2 abajo del mejor precio de México, merma pactada del 6%. Embarques de ~50 corderos por grupo.</div>
+          <div><b>El colchón:</b> el punto de equilibrio queda ~$20/kg abajo del precio actual. El mercado tendría que caer más de 20% para dejar de ganar.</div>
+          <div><b>El riesgo real:</b> la caja aprieta justo antes de la primera venta (mes 9-10). Se administra: fasear el agua, comprar parte gestante, o puente con la asociación.</div>
+          <div><b>La disciplina:</b> el resultado depende de 3 números que el productor controla: prolificidad (nutrición pre-empadre), merma de alimento (comederos) y costo de la ración (comprar maíz en cosecha).</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ TAB SUPUESTOS ============ -->
+    <div class="tabpane" id="t-sup">
+      <section class="panel">
+        <h2>Inversión y capital</h2>
+        <div class="sub">Los renglones con <span class="chip">palanca</span> se controlan desde el panel izquierdo y actualizan todo el documento.</div>
+        <table id="tblInv"></table>
+        <div class="note">La infraestructura de agua ($175,000) sirve al ganado bovino y a las borregas; al proyecto ovino se le carga el 50% ($87,500). El molino y el carrito mezclador que el productor ya posee no se capitalizan aquí: hay valor patrimonial no reflejado.</div>
+      </section>
+      <div class="row2">
+        <section class="panel">
+          <h2>Hato y reproducción</h2>
+          <table id="tblRepro"></table>
+        </section>
+        <section class="panel">
+          <h2>Corderos, venta y calendario</h2>
+          <table id="tblVenta"></table>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>Manejo del sistema semi-estabulado</h2>
+        <div class="guide">
+          <div><b>Agostadero (días de bajo requerimiento):</b> vientres secos y en gestación temprana pastorean con sal mineral y un suplemento proteico ligero en época seca. Es la etapa barata del ciclo.</div>
+          <div><b>Corral (parto y lactancia):</b> ~45 días antes del parto los vientres regresan estabulados: el 70% del crecimiento fetal ocurre en las últimas 6 semanas y la lactancia es el pico de requerimiento. Aquí se atienden los partos.</div>
+          <div><b>Corderos (destete → venta):</b> destetados a ~18 kg entran a corral de engorda con dieta alta en energía hasta 45 kg. Cero pastoreo: control total de ganancia y sanidad.</div>
+          <div><b>Grupos escalonados:</b> tres grupos de empadre (ago/sep/oct) escalonan partos, uso del corral, y embarques de venta — y suavizan el flujo de efectivo.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ TAB DIETAS ============ -->
+    <div class="tabpane" id="t-diet">
+      <section class="panel">
+        <h2>Insumos locales y precios</h2>
+        <div class="sub">Base: insumos que el productor ya produce o consigue en la región. La pasta de soya se agrega como fuente de proteína — sin ella no se alcanza el desempeño.</div>
+        <table id="tblIng"></table>
+      </section>
+      <div class="row2">
+        <section class="panel">
+          <h2 id="d1title">Dieta 1 — Vientres en agostadero</h2>
+          <div class="sub">Mantenimiento / gestación temprana · pastoreo + mineral</div>
+          <table id="tblD1"></table>
+        </section>
+        <section class="panel">
+          <h2 id="d2title">Dieta 2 — Vientres en corral</h2>
+          <div class="sub">Gestación tardía + lactancia · ~13% proteína</div>
+          <table id="tblD2"></table>
+        </section>
+      </div>
+      <section class="panel">
+        <h2 id="d3title">Dieta 3 — Corderos en engorda (100% estabulados)</h2>
+        <div class="sub">Alta energía, del destete (18 kg) a la venta (45 kg) · el coccidiostato en la ración es obligatorio en confinamiento</div>
+        <table id="tblD3"></table>
+        <div class="note" id="d3note"></div>
+      </section>
+    </div>
+
+    <!-- ============ TAB SANIDAD ============ -->
+    <div class="tabpane" id="t-san">
+      <div class="row2">
+        <section class="panel">
+          <h2>Protocolo A — Vientres y sementales</h2>
+          <div class="sub">Por cabeza, por año</div>
+          <table id="tblSanA"></table>
+          <div class="note">Los sementales llevan además evaluación reproductiva anual ($150/semental) antes del empadre.</div>
+        </section>
+        <section class="panel">
+          <h2>Protocolo B — Corderos</h2>
+          <div class="sub">Por cordero, del nacimiento a la venta</div>
+          <table id="tblSanB"></table>
+          <div class="note">La coccidiosis es la principal causa de muerte en corderos confinados; se controla con el coccidiostato incluido en la Dieta 3, no con inyecciones.</div>
+        </section>
+      </div>
+      <section class="panel">
+        <h2>Costo sanitario total del hato</h2>
+        <table id="tblSanTot"></table>
+      </section>
+    </div>
+
+    <!-- ============ TAB FLUJO MENSUAL ============ -->
+    <div class="tabpane" id="t-flujo">
+      <section class="panel">
+        <h2>Flujo de efectivo mes a mes — 24 meses</h2>
+        <div class="sub">Mes 1 = compra del pie de cría + primer empadre (ago-2026). La engorda de cada embarque se paga el mes previo a su venta. Fijos = mano de obra + jornalero + otros.</div>
+        <div class="scroll"><table id="tblFlujo"></table></div>
+      </section>
+    </div>
+
+    <!-- ============ TAB ESTADOS ============ -->
+    <div class="tabpane" id="t-edos">
+      <section class="panel">
+        <h2>Estado de resultados proyectado</h2>
+        <div class="sub">Escenario con su precio actual · Año 1 con rampa de arranque (45%) · desecho de vientres desde el Año 3 (conservador)</div>
+        <table id="tblER"></table>
+      </section>
+      <div class="row2">
+        <section class="panel">
+          <h2>Flujo de efectivo (método indirecto)</h2>
+          <table id="tblFE"></table>
+        </section>
+        <section class="panel">
+          <h2>Balance general</h2>
+          <table id="tblBA"></table>
+          <div class="note">El pie de cría se registra a costo como activo biológico. La verificación en $0 confirma que el modelo cuadra contablemente.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <b>Supuestos fijos:</b> merma comercial 6% pactada con el comprador (Hidalgo) · supervivencia 92% · reemplazo 15% · GDP en engorda 0.30 kg/día · destete a 18 kg · sanidad $92/adulto y $45/cordero · agua al 50% ($87.5k), corral $40k, perros guardianes $14k · jornalero de partos $6k/año · otros $4k/mes · rampa Año 1 = 45% · depreciación: agua 10 años, corral/perros 5 años. Este documento replica las fórmulas del modelo de trabajo en Excel (todas las celdas editables). Elaborado por R4Numbers · Ranching4Profit MX.
+</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fmt$=n=>(n<0?"−$":"$")+Math.abs(Math.round(n)).toLocaleString("es-MX");
+const fmtK=n=>(n<0?"−":"")+Math.abs(Math.round(n/1000)).toLocaleString("es-MX");
+const fmt2=n=>n.toLocaleString("es-MX",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cell$=v=>`<td class="num" style="color:${v<0?'var(--barro)':'inherit'}">${fmt$(v)}</td>`;
+
+const DEF={p:90,v:100,prol:1.35,partos:1.33,peso:45,maiz:2.5,soya:14,pasto:3,merma:10,mo:9000,ag:200};
+const FIX={pv:3500,psem:12000,flete:150,agua:175000,aguaPct:.5,corral:40000,perros:14000,cap:800000,
+  surv:.92,reemp:.15,pesoD:18,adg:.30,mCom:.06,rastrojo:1.5,frijol:2.0,trigo:1.2,cacahuate:2.5,sal:18,cocci:40,
+  jornal:6000,otros:4000,sanAdU:92,sanSem:150,sanCoU:45,pdesecho:1800,ramp1:.45,depAgua:10,depCP:5};
+FIX.aguaC=FIX.agua*FIX.aguaPct;
+FIX.dep=FIX.aguaC/FIX.depAgua+(FIX.corral+FIX.perros)/FIX.depCP;
+
+const SAN_A=[["Desparasitación estratégica",3,12,"Pre-empadre, pre-parto, post-parto"],
+  ["Bacterina clostridial + pasteurella",2,10,"2 aplicaciones al año"],
+  ["Vitamina ADE",2,6,"Pre-empadre y pre-parto (flushing)"],
+  ["Selenio / Vitamina E",1,8,"Zona puede ser deficiente"],
+  ["Baño garrapaticida / ectoparásitos",2,5,"Según carga parasitaria"],
+  ["Recorte de pezuñas + materiales",1,6,"Manejo de rutina"]];
+const SAN_B=[["Desinfección de ombligo (yodo)",1,3,"Al nacer — evita infección y muerte"],
+  ["Vitamina ADE + hierro",1,6,"Primeros días de vida"],
+  ["Bacterina clostridial (2 dosis)",1,20,"~21 días + refuerzo"],
+  ["Desparasitación al destete",1,12,"Entrada al corral de engorda"],
+  ["Castración / descole + materiales",1,4,"Según manejo"]];
+
+// ================= NÚCLEO DEL MODELO (espejo del Excel) =================
+function model(s,lite){
+  const sem=Math.max(2,Math.round(s.v/33));
+  const mA=s.merma/100;
+  const d1L=[["Pastoreo / esquilmo (costo diario)",1,s.pasto],["Sal mineral (a discreción)",.015,FIX.sal],["Suplemento proteico época seca (soya)",.05,s.soya]];
+  const d2L=[["Rastrojo de maíz molido",.8,FIX.rastrojo],["Paca de frijol",.5,FIX.frijol],["Maíz quebrado",.5,s.maiz],["Pasta de soya",.15,s.soya],["Sal mineral",.02,FIX.sal]];
+  const d3L=[["Maíz quebrado",.85,s.maiz],["Pasta de soya",.18,s.soya],["Rastrojo / paca de fibra",.30,FIX.rastrojo],["Premezcla c/coccidiostato",.02,FIX.cocci],["Sal mineral",.015,FIX.sal]];
+  const sum=L=>L.reduce((a,x)=>a+x[1]*x[2],0);
+  const D1=sum(d1L), s2=sum(d2L), s3=sum(d3L), D2=s2*(1+mA), D3=s3*(1+mA);
+  const nac=s.v*s.partos*s.prol, log=nac*FIX.surv, ret=s.v*FIX.reemp, vend=log-ret;
+  const kg=vend*s.peso*(1-FIX.mCom), dEng=(s.peso-FIX.pesoD)/FIX.adg;
+  const ingC=kg*s.p, ingD=ret*FIX.pdesecho;
+  const feedAd=(s.v+sem)*(s.ag*D1+(365-s.ag)*D2);
+  const feedCo=log*dEng*D3;
+  const sanAd=(s.v+sem)*FIX.sanAdU+sem*FIX.sanSem, sanCo=log*FIX.sanCoU;
+  const moT=s.mo*12+FIX.jornal, otrosT=FIX.otros*12, fijos=moT+otrosT;
+  const costos=feedAd+feedCo+sanAd+sanCo+fijos;
+  const util=ingC+ingD-costos, pe=(costos-ingD)/kg;
+  const piecria=s.v*FIX.pv+sem*FIX.psem+(s.v+sem)*FIX.flete;
+  const capex=piecria+FIX.aguaC+FIX.corral+FIX.perros;
+  const base={sem,mA,d1L,d2L,d3L,s2,s3,D1,D2,D3,nac,log,ret,vend,kg,dEng,ingC,ingD,
+    feedAd,feedCo,sanAd,sanCo,moT,otrosT,fijos,costos,util,pe,piecria,capex};
+  if(lite)return base;
+  // ---- flujo mensual 24m con detalle ----
+  const meses=["ago","sep","oct","nov","dic","ene","feb","mar","abr","may","jun","jul"];
+  const etiq=[...Array(24)].map((_,i)=>meses[i%12]+"-"+(26+Math.floor((i+0)/12)+(i%12>=0?0:0)));
+  for(let i=0;i<24;i++) etiq[i]=meses[i%12]+"-"+(i<5?26:(i<17?27:28));
+  const evento={1:"Compra + Empadre G1",2:"Empadre G2",3:"Empadre G3",6:"Partos G1",7:"Partos G2",8:"Partos G3",
+    10:"1ª venta",15:"Partos G1·2º",16:"Partos G2·2º",17:"Partos G3·2º",19:"2ª ronda de ventas"};
+  const planBase={10:17,11:33,12:33,13:16,19:21,20:41,21:41,22:20}, esc=vend/150.186;
+  const vm=i=>(planBase[i]||0)*esc;
+  const rows=[]; let saldo=FIX.cap, min=[1e15,0];
+  for(let i=1;i<=24;i++){
+    const agd=["ago","sep","oct","nov","dic","ene"].includes(meses[(i-1)%12])?30:(meses[(i-1)%12]==="jul"?20:0);
+    const r={i,etiq:etiq[i-1],ev:evento[i]||"",vend:vm(i),
+      ing:vm(i)*s.peso*(1-FIX.mCom)*s.p, cap:(i===1?-capex:0),
+      fAd:-(s.v+sem)*(agd*D1+(30-agd)*D2), eng:-vm(i+1)*dEng*D3,
+      san:-((s.v+sem)*FIX.sanAdU)/12-vm(i)*FIX.sanCoU, fij:-s.mo-FIX.jornal/12-FIX.otros};
+    r.flujo=r.ing+r.cap+r.fAd+r.eng+r.san+r.fij; saldo+=r.flujo; r.saldo=saldo;
+    if(saldo<min[0])min=[saldo,i];
+    rows.push(r);
+  }
+  // ---- 3 años ----
+  const rp=[FIX.ramp1,1,1];
+  const er=rp.map((f,y)=>{const o={
+    ingC:ingC*f, ingD:y===2?ingD:0, feedAd:-feedAd, feedCo:-feedCo*f,
+    sanAd:-sanAd, sanCo:-sanCo*f, mo:-moT, otros:-otrosT, dep:-FIX.dep};
+    o.ingTot=o.ingC+o.ingD;
+    o.ni=o.ingTot+o.feedAd+o.feedCo+o.sanAd+o.sanCo+o.mo+o.otros+o.dep; return o;});
+  const caja=[]; let c=0;
+  er.forEach((o,y)=>{const op=o.ni+FIX.dep, inv=y===0?-capex:0, fin=y===0?FIX.cap:0;
+    o.op=op;o.inv=inv;o.fin=fin;o.neto=op+inv+fin;o.cIni=c;c+=o.neto;o.cFin=c;caja.push(c);});
+  // balance
+  const bal=[0,1,2].map(y=>{const aguaN=FIX.aguaC*(1-(y+1)/FIX.depAgua), cpN=(FIX.corral+FIX.perros)*(1-(y+1)/FIX.depCP);
+    const utilAc=er.slice(0,y+1).reduce((a,o)=>a+o.ni,0);
+    const act=caja[y]+piecria+aguaN+cpN, pc=0+FIX.cap+utilAc;
+    return {caja:caja[y],bio:piecria,aguaN,cpN,act,cred:0,cap:FIX.cap,utilAc,pc,chk:act-pc};});
+  return {...base,rows,etiq,min,er,bal};
+}
+function utilAt(s,p,prol){const t={...s,p:p??s.p,prol:prol??s.prol};return model(t,true).util;}
+
+const ids=["v","prol","partos","peso","maiz","soya","pasto","merma","mo","ag"];
+function state(){const s={p:parseFloat($("railInput").value)};ids.forEach(k=>s[k]=parseFloat($("i_"+k).value));return s;}
+
+// ================= RENDER =================
+function render(){
+  const s=state(), m=model(s);
+  $("o_v").textContent=s.v; $("o_prol").textContent=s.prol.toFixed(2);
+  $("o_partos").textContent=s.partos.toFixed(2); $("o_peso").textContent=s.peso+" kg";
+  $("o_maiz").textContent="$"+fmt2(s.maiz); $("o_soya").textContent="$"+fmt2(s.soya);
+  $("o_pasto").textContent="$"+fmt2(s.pasto); $("o_merma").textContent=s.merma+"%";
+  $("o_mo").textContent=fmt$(s.mo); $("o_ag").textContent=s.ag;
+
+  // riel
+  const lo=70,hi=110,pct=x=>((x-lo)/(hi-lo)*100)+"%";
+  const peC=Math.min(Math.max(m.pe,lo),hi);
+  $("railPE").style.left=pct(peC); $("railPE").textContent="▲ equilibrio "+fmt2(m.pe);
+  $("railPrice").style.left=pct(s.p); $("railPrice").textContent="$"+fmt2(s.p)+"/kg";
+  const z=$("railZone"), cush=(s.p-m.pe)/s.p*100;
+  if(s.p>=peC){z.style.left=pct(peC);z.style.width=((s.p-peC)/(hi-lo)*100)+"%";z.style.background="linear-gradient(90deg,rgba(201,162,39,.25),var(--oro))";}
+  else{z.style.left=pct(s.p);z.style.width=((peC-s.p)/(hi-lo)*100)+"%";z.style.background="var(--barro)";}
+  $("cushion").textContent=cush>=0?("Colchón sobre el equilibrio: "+cush.toFixed(0)+"%"):("⚠ Precio "+Math.abs(cush).toFixed(0)+"% POR DEBAJO del equilibrio");
+  $("cushion").style.color=cush>=0?"var(--oro)":"#E88B5E";
+  $("railTicks").innerHTML=[70,75,80,85,90,95,100,105,110].map(t=>`<span style="left:${pct(t)}" class="num">${t}</span>`).join("");
+
+  // KPIs
+  $("k_util").textContent=fmt$(m.util); $("k_util").className="k-val num"+(m.util<0?" neg":"");
+  $("k_util_s").textContent="Margen "+((m.util/(m.ingC+m.ingD))*100).toFixed(0)+"% · ingreso "+fmt$(m.ingC+m.ingD);
+  $("k_pe").textContent="$"+fmt2(m.pe)+"/kg";
+  $("k_pe_s").textContent=cush>=0?("colchón de "+cush.toFixed(0)+"% vs su precio"):"por ENCIMA de su precio";
+  $("k_cord").textContent=Math.round(m.vend);
+  $("k_cord_s").textContent=Math.round(m.kg).toLocaleString("es-MX")+" kg pagados · "+Math.round(m.dEng)+" días de engorda";
+  $("k_roi").textContent=((m.util/FIX.cap)*100).toFixed(1)+"%";
+  $("k_caja").textContent=fmt$(m.min[0]); $("k_caja").className="k-val num"+(m.min[0]<0?" neg":"");
+  $("k_caja_s").textContent="mes "+m.min[1]+" ("+m.etiq[m.min[1]-1]+") · cap. de trabajo "+fmt$(FIX.cap-m.capex);
+  $("k_uv").textContent=fmt$(m.util/s.v);
+  $("k_uv_s").textContent=(m.vend/s.v).toFixed(2)+" corderos vendidos por vientre";
+
+  const al=$("alert");
+  if(m.min[0]<0){al.className="on";al.innerHTML="<b>⚠ La caja se pone en rojo en el mes "+m.min[1]+" ("+m.etiq[m.min[1]-1]+"): "+fmt$(m.min[0])+".</b> Opciones: fasear la inversión de agua, arrancar con menos vientres, comprar parte como primalas gestantes (acorta el ciclo) o puentear con línea de la asociación.";}
+  else if(FIX.cap-m.capex<0){al.className="on";al.innerHTML="<b>⚠ El CAPEX ("+fmt$(m.capex)+") excede el capital disponible.</b> Reduzca vientres o fasee inversiones.";}
+  else al.className="";
+
+  drawCash(m); drawDonut(m); drawScen(s,m); drawHeat(s,m);
+  drawSup(s,m); drawDiet(s,m); drawSan(s,m); drawFlujo(m); drawEdos(s,m);
+}
+
+// ---------- tablero: gráficas ----------
+function drawCash(m){
+  const W=960,H=260,L=68,R=14,T=18,B=34;
+  const vals=[0,...m.rows.map(r=>r.saldo)];
+  const vmin=Math.min(0,...vals)*1.12, vmax=Math.max(...vals)*1.08;
+  const x=i=>L+(W-L-R)*i/24, y=v=>T+(H-T-B)*(1-(v-vmin)/(vmax-vmin));
+  let g="";
+  for(let k=0;k<=4;k++){const v=vmin+(vmax-vmin)*k/4, yy=y(v);
+    g+=`<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#ECE9DD"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="10.5" fill="#8A9088" class="num">${fmtK(v)}k</text>`;}
+  let path="M"+x(0)+" "+y(vals[0]), area="M"+x(0)+" "+y(0);
+  vals.forEach((v,i)=>{path+=" L"+x(i)+" "+y(v); area+=" L"+x(i)+" "+y(v);});
+  area+=" L"+x(24)+" "+y(0)+" Z";
+  g+=`<path d="${area}" fill="rgba(46,83,57,.13)"/>`;
+  if(m.min[0]<0){let neg="M"+x(0)+" "+y(0); vals.forEach((v,i)=>neg+=" L"+x(i)+" "+y(Math.min(v,0))); neg+=" L"+x(24)+" "+y(0)+" Z";
+    g+=`<path d="${neg}" fill="rgba(180,85,45,.22)"/>`;}
+  g+=`<line x1="${L}" y1="${y(0)}" x2="${W-R}" y2="${y(0)}" stroke="#37423A" stroke-width="1.4"/>`;
+  g+=`<path d="${path}" fill="none" stroke="#2E5339" stroke-width="2.4" stroke-linejoin="round"/>`;
+  g+=`<circle cx="${x(m.min[1])}" cy="${y(m.min[0])}" r="5" fill="${m.min[0]<0?'#B4552D':'#C9A227'}" stroke="#fff" stroke-width="2"/>`;
+  g+=`<text x="${x(m.min[1])}" y="${y(m.min[0])+(m.min[0]<0?20:-11)}" text-anchor="middle" font-size="11" font-weight="700" fill="${m.min[0]<0?'#B4552D':'#8A6D3B'}" class="num">${fmt$(m.min[0])}</text>`;
+  for(let i=1;i<=24;i+=3) g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="10" fill="#8A9088">${m.etiq[i-1]}</text>`;
+  $("cashChart").innerHTML=g;
+}
+function drawDonut(m){
+  const parts=[["Alimentación vientres",m.feedAd,"#2E5339"],["Engorda de corderos",m.feedCo,"#C9A227"],
+    ["Sanidad",m.sanAd+m.sanCo,"#8FAE8F"],["Mano de obra",m.moT,"#8A6D3B"],["Otros",m.otrosT,"#B9B29B"]];
+  const tot=parts.reduce((a,p)=>a+p[1],0);
+  let a0=-Math.PI/2,g="";
+  parts.forEach(p=>{const a1=a0+p[1]/tot*2*Math.PI;
+    const x0=90+62*Math.cos(a0),y0=90+62*Math.sin(a0),x1=90+62*Math.cos(a1),y1=90+62*Math.sin(a1);
+    g+=`<path d="M90 90 L${x0} ${y0} A62 62 0 ${(a1-a0)>Math.PI?1:0} 1 ${x1} ${y1} Z" fill="${p[2]}" stroke="#fff" stroke-width="2"/>`;a0=a1;});
+  g+=`<circle cx="90" cy="90" r="37" fill="#fff"/><text x="90" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1A2B20" class="num">${fmtK(tot)}k</text><text x="90" y="100" text-anchor="middle" font-size="8.5" fill="#8A9088">COSTOS/AÑO</text>`;
+  $("donut").innerHTML=g;
+  $("donutLegend").innerHTML=parts.map(p=>`<div class="it"><span class="sw" style="background:${p[2]}"></span>${p[0]} — <b class="num">${fmt$(p[1])}</b>&nbsp;<span style="color:var(--gris)">(${(p[1]/tot*100).toFixed(0)}%)</span></div>`).join("");
+}
+function drawScen(s,m){
+  const scen=[["Bajo — $80/kg",utilAt(s,80)],["Medio — $90/kg",utilAt(s,90)],["Alto — $100/kg",utilAt(s,100)],
+    ["Su precio — $"+fmt2(s.p)+"/kg",m.util]];
+  const mx=Math.max(...scen.map(x=>Math.abs(x[1])),1);
+  $("scenBars").innerHTML=scen.map((x,i)=>{
+    const w=Math.abs(x[1])/mx*100, gold=i===3;
+    const col=x[1]<0?"var(--barro)":(gold?"var(--oro)":"var(--pasto)");
+    return `<div class="hbar"><div class="hl"><span${gold?' style="font-weight:700"':''}>${x[0]}</span><b class="num" style="color:${x[1]<0?'var(--barro)':'var(--tinta)'}">${fmt$(x[1])}</b></div><div class="track"><div class="fill" style="width:${w}%;background:${col};opacity:${gold?1:.85}"></div></div></div>`;}).join("");
+}
+function drawHeat(s,m){
+  const precios=[75,80,85,90,95,100,105], prols=[1.15,1.25,1.35,1.45,1.55];
+  let mx=1; const grid=prols.map(pr=>precios.map(p=>{const u=utilAt(s,p,pr);mx=Math.max(mx,Math.abs(u));return u;}));
+  let h="<thead><tr><th>Prolif. \\ Precio</th>"+precios.map(p=>`<th class="num">$${p}</th>`).join("")+"</tr></thead><tbody>";
+  prols.forEach((pr,i)=>{h+=`<tr><td class="num" style="text-align:left;font-weight:600">${pr.toFixed(2)}</td>`;
+    precios.forEach((p,j)=>{const u=grid[i][j],t=u/mx;
+      const bg=u<0?`rgba(180,85,45,${Math.min(.15+Math.abs(t)*.75,.9)})`:`rgba(46,83,57,${.08+t*.72})`;
+      const fg=(u>=0&&t>.45)||(u<0&&Math.abs(t)>.5)?"#fff":"#37423A";
+      const cur=Math.abs(p-s.p)<2.5&&Math.abs(pr-s.prol)<.05;
+      h+=`<td class="num" style="background:${bg};color:${fg};${cur?'outline:2.5px solid var(--oro);outline-offset:-2.5px;font-weight:700;':''}">${fmtK(u)}</td>`;});
+    h+="</tr>";});
+  $("heat").innerHTML=h+"</tbody>";
+}
+
+// ---------- tab supuestos ----------
+function drawSup(s,m){
+  const chip=' <span class="chip">palanca</span>';
+  $("tblInv").innerHTML=`<thead><tr><th>Concepto</th><th>Detalle</th><th>Monto</th></tr></thead><tbody>
+  <tr><td>Vientres F1 Katahdin × Dorper${chip}</td><td class="num">${s.v} cab × ${fmt$(FIX.pv)}</td>${cell$(s.v*FIX.pv)}</tr>
+  <tr><td>Sementales Dorper (1 : 33 vientres)</td><td class="num">${m.sem} cab × ${fmt$(FIX.psem)}</td>${cell$(m.sem*FIX.psem)}</tr>
+  <tr><td>Flete + aretado + cuarentena</td><td class="num">${s.v+m.sem} cab × ${fmt$(FIX.flete)}</td>${cell$((s.v+m.sem)*FIX.flete)}</tr>
+  <tr class="total"><td>Pie de cría (activo biológico)</td><td></td>${cell$(m.piecria)}</tr>
+  <tr><td>Infraestructura de agua (50% del total)</td><td class="num">50% de ${fmt$(FIX.agua)}</td>${cell$(FIX.aguaC)}</tr>
+  <tr><td>Corral portátil, comederos, sombra</td><td></td>${cell$(FIX.corral)}</tr>
+  <tr><td>Perros guardianes</td><td class="num">2 cab × $7,000</td>${cell$(FIX.perros)}</tr>
+  <tr class="total"><td>CAPEX total del arranque</td><td></td>${cell$(m.capex)}</tr>
+  <tr><td>Capital aportado al proyecto</td><td></td>${cell$(FIX.cap)}</tr>
+  <tr class="total"><td>Capital de trabajo inicial</td><td>capital − CAPEX</td>${cell$(FIX.cap-m.capex)}</tr></tbody>`;
+  $("tblRepro").innerHTML=`<thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody>
+  <tr><td>Reproductores totales</td><td class="num">${s.v+m.sem} (${s.v} vientres + ${m.sem} sementales)</td></tr>
+  <tr><td>Partos por vientre/año <span class="chip">palanca</span></td><td class="num">${s.partos.toFixed(2)} — ciclo de 9 meses</td></tr>
+  <tr><td>Prolificidad <span class="chip">palanca</span></td><td class="num">${s.prol.toFixed(2)} crías/parto</td></tr>
+  <tr><td>Supervivencia nacimiento→venta</td><td class="num">92%</td></tr>
+  <tr><td>Tasa de reemplazo anual</td><td class="num">15% (corderas retenidas)</td></tr>
+  <tr class="total"><td>Corderos nacidos / logrados / vendidos</td><td class="num">${Math.round(m.nac)} / ${Math.round(m.log)} / ${Math.round(m.vend)}</td></tr></tbody>`;
+  $("tblVenta").innerHTML=`<thead><tr><th>Parámetro</th><th>Valor</th></tr></thead><tbody>
+  <tr><td>Peso al destete → peso de venta <span class="chip">palanca</span></td><td class="num">18 kg → ${s.peso} kg</td></tr>
+  <tr><td>Ganancia diaria (GDP) / días de engorda</td><td class="num">0.30 kg/d · ${Math.round(m.dEng)} días</td></tr>
+  <tr><td>Merma comercial pactada</td><td class="num">6% → ${(s.peso*(1-FIX.mCom)).toFixed(1)} kg pagados/cordero</td></tr>
+  <tr><td>Precio de venta <span class="chip">palanca</span></td><td class="num">$${fmt2(s.p)}/kg en pie</td></tr>
+  <tr><td>Borrega de desecho</td><td class="num">${fmt$(FIX.pdesecho)}/cab (ingreso desde Año 3)</td></tr>
+  <tr><td>Calendario de vientres <span class="chip">palanca</span></td><td class="num">${s.ag} d agostadero + ${365-s.ag} d corral</td></tr></tbody>`;
+}
+
+// ---------- tab dietas ----------
+function dietTable(el,L,waste,mA,extra){
+  let tot=0,h=`<thead><tr><th>Ingrediente</th><th>kg/día</th><th>$/kg</th><th>$/día</th></tr></thead><tbody>`;
+  L.forEach(x=>{const c=x[1]*x[2];tot+=c;
+    h+=`<tr><td>${x[0]}</td><td class="num">${x[1].toFixed(3).replace(/0+$/,"").replace(/\.$/,"")}</td><td class="num">$${fmt2(x[2])}</td><td class="num">$${fmt2(c)}</td></tr>`;});
+  if(waste){const w=tot*mA;h+=`<tr class="sub"><td>Merma / desperdicio</td><td></td><td class="num">${(mA*100).toFixed(0)}%</td><td class="num">$${fmt2(w)}</td></tr>`;tot+=w;}
+  h+=`<tr class="total"><td>Total por cabeza por día</td><td></td><td></td><td class="num">$${fmt2(tot)}</td></tr>`;
+  if(extra)h+=extra(tot);
+  $(el).innerHTML=h+"</tbody>";
+  return tot;
+}
+function drawDiet(s,m){
+  $("tblIng").innerHTML=`<thead><tr><th>Insumo</th><th>$/kg</th><th>Proteína</th><th>Nota</th></tr></thead><tbody>
+  <tr><td>Maíz quebrado de criba <span class="chip">palanca</span></td><td class="num">$${fmt2(s.maiz)}</td><td class="num">9%</td><td style="text-align:left">Dato del productor: $2.30–2.50 · energía · ya tiene 4 t</td></tr>
+  <tr><td>Rastrojo de maíz molido</td><td class="num">$${fmt2(FIX.rastrojo)}</td><td class="num">4%</td><td style="text-align:left">Fibra · el productor tiene molino</td></tr>
+  <tr><td>Paca de frijol</td><td class="num">$${fmt2(FIX.frijol)}</td><td class="num">11%</td><td style="text-align:left">No requiere molerse</td></tr>
+  <tr><td>Paca de trigo</td><td class="num">$${fmt2(FIX.trigo)}</td><td class="num">4%</td><td style="text-align:left">Alternativa barata de fibra</td></tr>
+  <tr><td>Pastura de cacahuate</td><td class="num">$${fmt2(FIX.cacahuate)}</td><td class="num">13%</td><td style="text-align:left">De la sierra · buena proteína</td></tr>
+  <tr><td>Pasta de soya <span class="chip">palanca</span></td><td class="num">$${fmt2(s.soya)}</td><td class="num">46%</td><td style="text-align:left">A comprar · sin proteína no hay desempeño</td></tr>
+  <tr><td>Sal mineral para ovinos</td><td class="num">$${fmt2(FIX.sal)}</td><td class="num">—</td><td style="text-align:left">⚠ Sin cobre añadido (tóxico en ovinos)</td></tr>
+  <tr><td>Premezcla con coccidiostato</td><td class="num">$${fmt2(FIX.cocci)}</td><td class="num">—</td><td style="text-align:left">Obligatoria en corderos confinados</td></tr></tbody>`;
+  dietTable("tblD1",m.d1L,false,0);
+  dietTable("tblD2",m.d2L,true,m.mA);
+  dietTable("tblD3",m.d3L,true,m.mA,tot=>`<tr class="sub"><td>Costo por kg de ganancia</td><td></td><td></td><td class="num">$${fmt2(tot/FIX.adg)}</td></tr><tr class="sub"><td>Costo de engorda por cordero (${Math.round(m.dEng)} días)</td><td></td><td></td><td class="num">${fmt$(tot*m.dEng)}</td></tr>`);
+  $("d3note").textContent="Consumo ~"+(m.d3L.reduce((a,x)=>a+x[1],0)).toFixed(2)+" kg/día como ofrecido, conversión ≈ "+((m.d3L.reduce((a,x)=>a+x[1],0))/FIX.adg).toFixed(1)+" : 1. Con el maíz a $"+fmt2(s.maiz)+" el kilo producido cuesta $"+fmt2(m.D3/FIX.adg)+" y se vende a $"+fmt2(s.p)+" — ese diferencial es el corazón del negocio.";
+}
+
+// ---------- tab sanidad ----------
+function sanTable(el,L){
+  let tot=0,h=`<thead><tr><th>Intervención</th><th>Dosis</th><th>$/dosis</th><th>$/cab</th><th>Momento</th></tr></thead><tbody>`;
+  L.forEach(x=>{const c=x[1]*x[2];tot+=c;
+    h+=`<tr><td>${x[0]}</td><td class="num">${x[1]}</td><td class="num">$${x[2]}</td><td class="num">$${c}</td><td style="text-align:left;color:var(--gris);font-size:.75rem">${x[3]}</td></tr>`;});
+  h+=`<tr class="total"><td>Total por cabeza</td><td></td><td></td><td class="num">$${tot}</td><td></td></tr>`;
+  $(el).innerHTML=h+"</tbody>";
+}
+function drawSan(s,m){
+  sanTable("tblSanA",SAN_A); sanTable("tblSanB",SAN_B);
+  $("tblSanTot").innerHTML=`<thead><tr><th>Grupo</th><th>Cabezas</th><th>$/cabeza</th><th>Total anual</th></tr></thead><tbody>
+  <tr><td>Vientres y sementales (protocolo A)</td><td class="num">${s.v+m.sem}</td><td class="num">$${FIX.sanAdU}</td>${cell$((s.v+m.sem)*FIX.sanAdU)}</tr>
+  <tr><td>Evaluación reproductiva de sementales</td><td class="num">${m.sem}</td><td class="num">$${FIX.sanSem}</td>${cell$(m.sem*FIX.sanSem)}</tr>
+  <tr><td>Corderos logrados (protocolo B)</td><td class="num">${Math.round(m.log)}</td><td class="num">$${FIX.sanCoU}</td>${cell$(m.sanCo)}</tr>
+  <tr class="total"><td>Sanidad total del año</td><td></td><td></td>${cell$(m.sanAd+m.sanCo)}</tr></tbody>`;
+}
+
+// ---------- tab flujo mensual ----------
+function drawFlujo(m){
+  let h=`<thead><tr><th>#</th><th>Mes</th><th>Evento</th><th>Venta<br>(cab)</th><th>Ingreso</th><th>Inversión</th><th>Alim.<br>vientres</th><th>Engorda</th><th>Sanidad</th><th>Fijos</th><th>Flujo del mes</th><th>Saldo</th></tr></thead><tbody>`;
+  m.rows.forEach(r=>{
+    const hot=r.i===m.min[1];
+    h+=`<tr${hot?' style="background:'+(m.min[0]<0?'#FBEDE5':'#FBF6E3')+'"':''}><td class="num">${r.i}</td><td>${r.etiq}</td><td style="font-size:.72rem;color:var(--pasto)">${r.ev}</td><td class="num">${r.vend?Math.round(r.vend):"—"}</td>${cell$(r.ing)}${cell$(r.cap)}${cell$(r.fAd)}${cell$(r.eng)}${cell$(r.san)}${cell$(r.fij)}${cell$(r.flujo)}<td class="num" style="font-weight:700;color:${r.saldo<0?'var(--barro)':'var(--tinta)'}">${fmt$(r.saldo)}</td></tr>`;});
+  $("tblFlujo").innerHTML=h+"</tbody>";
+}
+
+// ---------- tab estados financieros ----------
+function drawEdos(s,m){
+  const y=m.er;
+  const row=(lab,vals,cls)=>`<tr${cls?` class="${cls}"`:""}><td>${lab}</td>${vals.map(v=>cell$(v)).join("")}</tr>`;
+  $("tblER").innerHTML=`<thead><tr><th>Concepto</th><th>Año 1 (26-27)</th><th>Año 2 (27-28)</th><th>Año 3 (28-29)</th></tr></thead><tbody>`+
+    row("Ingreso venta de corderos",y.map(o=>o.ingC))+
+    row("Ingreso borregas de desecho",y.map(o=>o.ingD))+
+    row("Ingreso total",y.map(o=>o.ingTot),"total")+
+    row("Alimentación de vientres",y.map(o=>o.feedAd))+
+    row("Engorda de corderos",y.map(o=>o.feedCo))+
+    row("Sanidad de vientres/sementales",y.map(o=>o.sanAd))+
+    row("Sanidad de corderos",y.map(o=>o.sanCo))+
+    row("Mano de obra",y.map(o=>o.mo))+
+    row("Otros gastos",y.map(o=>o.otros))+
+    row("Depreciación",y.map(o=>o.dep))+
+    row("Utilidad neta",y.map(o=>o.ni),"total")+"</tbody>";
+  $("tblFE").innerHTML=`<thead><tr><th></th><th>Año 1</th><th>Año 2</th><th>Año 3</th></tr></thead><tbody>`+
+    row("Utilidad neta",y.map(o=>o.ni))+
+    row("(+) Depreciación",y.map(()=>FIX.dep))+
+    row("Flujo de operación",y.map(o=>o.op),"total")+
+    row("(−) Inversión (CAPEX)",y.map(o=>o.inv))+
+    row("(+) Aportación de capital",y.map(o=>o.fin))+
+    row("Flujo neto del año",y.map(o=>o.neto),"total")+
+    row("Caja inicial",y.map(o=>o.cIni),"sub")+
+    row("Caja final",y.map(o=>o.cFin),"total")+"</tbody>";
+  const b=m.bal;
+  $("tblBA").innerHTML=`<thead><tr><th></th><th>Año 1</th><th>Año 2</th><th>Año 3</th></tr></thead><tbody>`+
+    row("Caja y bancos",b.map(o=>o.caja))+
+    row("Activo biológico (pie de cría)",b.map(o=>o.bio))+
+    row("Infraestructura agua (neta)",b.map(o=>o.aguaN))+
+    row("Corral, equipo y perros (neto)",b.map(o=>o.cpN))+
+    row("Total activo",b.map(o=>o.act),"total")+
+    row("Línea de crédito",b.map(o=>o.cred))+
+    row("Capital aportado",b.map(o=>o.cap))+
+    row("Utilidades acumuladas",b.map(o=>o.utilAc))+
+    row("Total pasivo + capital",b.map(o=>o.pc),"total")+
+    row("Verificación (debe ser $0)",b.map(o=>o.chk),"sub")+"</tbody>";
+}
+
+// ---------- pestañas y eventos ----------
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));
+  document.querySelectorAll(".tabpane").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.t).classList.add("on");
+}));
+[...ids.map(k=>"i_"+k),"railInput"].forEach(id=>$(id).addEventListener("input",render));
+$("reset").addEventListener("click",()=>{$("railInput").value=DEF.p;ids.forEach(k=>$("i_"+k).value=DEF[k]);render();});
+render();
+</script>
+</body>
+</html>
